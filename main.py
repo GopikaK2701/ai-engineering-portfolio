@@ -1,38 +1,22 @@
-class Customer:
-    def __init__(self, name, query, status):
-        self.name = name
-        self.query = query
-        self.status = status
+import requests
 
-    def display_details(self):
-        print("Customer:", self.name)
-        print("Query:", self.query)
-        print("Status:", self.status)
+try:
+    response = requests.get(
+        "https://jsonplaceholder.typicode.com/posts",
+        timeout=10
+    )
 
-    def response_time(self):
-        print("Response within 24 hours")
+    response.raise_for_status()
 
-    def update_status(self, status):
-        self.status = status
-        print("Status updated successfully!")
+    posts = response.json()
 
-class PremiumCustomer(Customer):
-    def response_time(self):
-        print("Priority response within 1 hour")
+    print("Total Posts:", len(posts))
 
+except requests.exceptions.Timeout:
+    print("The request timed out.")
 
-customer1 = Customer("Ravi", "Where is my order?", "Pending")
-customer2 = PremiumCustomer("Anu", "I need a refund.", "In Progress")
+except requests.exceptions.HTTPError:
+    print("The server returned an HTTP error.")
 
-customer1.display_details()
-customer1.response_time()
-
-print()
-
-customer2.display_details()
-customer2.response_time()
-
-print("\nUpdating Ravi's status...")
-
-customer1.update_status("Resolved")
-customer1.display_details()
+except requests.exceptions.RequestException:
+    print("Something went wrong with the API request.")
