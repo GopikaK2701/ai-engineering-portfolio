@@ -1,33 +1,38 @@
-def display_customers(customers):
-    for customer in customers:
-        print("Customer Name:", customer["name"])
-        print("Customer Query:", customer["query"])
-        print("Customer Category:", customer["category"])
-        print("Customer Status:", customer["status"])
-        print()
+class Customer:
+    def __init__(self, name, query, status):
+        self.name = name
+        self.query = query
+        self.status = status
+
+    def display_details(self):
+        print("Customer:", self.name)
+        print("Query:", self.query)
+        print("Status:", self.status)
+
+    def response_time(self):
+        print("Response within 24 hours")
+
+    def update_status(self, status):
+        self.status = status
+        print("Status updated successfully!")
+
+class PremiumCustomer(Customer):
+    def response_time(self):
+        print("Priority response within 1 hour")
 
 
-customers = [
-    {
-        "name": "Ravi",
-        "query": "Where is my order?",
-        "category": "Delivery",
-        "status": "Pending"
-    },
-    {
-        "name": "Sanjay",
-        "query": "What is the status of my order?",
-        "category": "Delivery",
-        "status": "Pending"
-    },
-    {
-            "name": "Vijay",
-            "query": "I want to cancel my order.",
-            "category": "Cancellation",
-            "status": "Pending"
-    }
-]
-print("Customer Details:\n")
-display_customers(customers)
+customer1 = Customer("Ravi", "Where is my order?", "Pending")
+customer2 = PremiumCustomer("Anu", "I need a refund.", "In Progress")
 
+customer1.display_details()
+customer1.response_time()
 
+print()
+
+customer2.display_details()
+customer2.response_time()
+
+print("\nUpdating Ravi's status...")
+
+customer1.update_status("Resolved")
+customer1.display_details()
