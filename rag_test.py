@@ -1,17 +1,18 @@
+
 import chromadb
 import ollama
 
-# Create persistent database
+# 1. Create persistent database
 client = chromadb.PersistentClient(
     path="./chroma_db"
 )
 
-# Get or create collection
+# 2. Get or create collection
 collection = client.get_or_create_collection(
     name="company_knowledge"
 )
 
-# Company knowledge
+# 3. Company knowledge
 documents = [
     "Damaged products can be considered for replacement after review by the support team.",
     "Customers can request refunds, subject to the company's refund policy.",
@@ -19,8 +20,8 @@ documents = [
     "Customers should contact support for payment-related issues."
 ]
 
-# Store knowledge
-collection.add(
+# 4. Store or update knowledge
+collection.upsert(
     documents=documents,
     ids=["policy1", "policy2", "policy3", "policy4"]
 )
@@ -28,26 +29,48 @@ collection.add(
 print("Company knowledge stored successfully!")
 print("Total documents:", collection.count())
 
-question = "My product arrived broken. Can I get a replacement?"
+# 5. Customer question
+question = "How long does delivery usually take?"
 
+# 6. Retrieve relevant documents
 results = collection.query(
     query_texts=[question],
-    n_results=2
+    n_results=4,
+    include=["documents", "distances"]
 )
 
-print("\nCustomer Question:", question)
+# 7. Apply distance threshold
+threshold = 1.0
+relevant_documents = []
 
-print("\nRetrieved Knowledge:")
+for document, distance in zip(
+    results["documents"][0],
+    results["distances"][0]
+):
+    if distance < threshold:
+        relevant_documents.append(document)
 
-for document in results["documents"][0]:
+# 8. Display relevant knowledge
+print("\nRelevant Knowledge:")
+
+for document in relevant_documents:
     print("-", document)
 
+# 9. Display retrieval distances
+print("\nRetrieval Results:")
 
+for document, distance in zip(
+    results["documents"][0],
+    results["distances"][0]
+):
+    print("Document:", document)
+    print("Distance:", round(distance, 3))
+    print()
 
-# Combine retrieved documents
-context = "\n".join(results["documents"][0])
+# 10. Combine filtered documents
+context = "\n".join(relevant_documents)
 
-# Create prompt
+# 11. Create prompt
 prompt = f"""
 You are a customer support assistant.
 
@@ -73,7 +96,7 @@ Rules:
 7. Keep the response polite and concise.
 """
 
-# Ask the LLM
+# 12. Ask the LLM
 response = ollama.chat(
     model="llama3.2:1b",
     messages=[
@@ -81,5 +104,6 @@ response = ollama.chat(
     ]
 )
 
+# 13. Display AI response
 print("\nAI Generated Response:")
 print(response["message"]["content"])
