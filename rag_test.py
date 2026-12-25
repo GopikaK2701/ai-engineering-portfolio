@@ -30,7 +30,7 @@ print("Company knowledge stored successfully!")
 print("Total documents:", collection.count())
 
 # 5. Customer question
-question = "How long does delivery usually take?"
+question = "How many days will my refund take?"
 
 # 6. Retrieve relevant documents
 results = collection.query(
@@ -40,7 +40,7 @@ results = collection.query(
 )
 
 # 7. Apply distance threshold
-threshold = 1.0
+threshold = 1.2
 relevant_documents = []
 
 for document, distance in zip(
@@ -67,43 +67,61 @@ for document, distance in zip(
     print("Distance:", round(distance, 3))
     print()
 
-# 10. Combine filtered documents
-context = "\n".join(relevant_documents)
 
-# 11. Create prompt
-prompt = f"""
-You are a customer support assistant.
+# 10. Check whether relevant knowledge exists
 
-Answer the customer's question using ONLY the
-company knowledge provided below.
+if relevant_documents:
 
-If the answer is not available in the knowledge,
-say that the support team needs to review the request.
+    # Combine filtered documents
+    context = "\n".join(relevant_documents)
 
-Company Knowledge:
-{context}
+    # Create prompt
+    prompt = f"""
+    You are a customer support assistant.
 
-Customer Question:
-{question}
+    Answer the customer's question using ONLY
+    the company knowledge provided below.
 
-Rules:
-1. Answer only the customer's specific question.
-2. Use only relevant company knowledge.
-3. Do not mention unrelated policies.
-4. Never approve or reject a replacement or refund.
-5. Explain when support-team review is required.
-6. Do not invent company policies.
-7. Keep the response polite and concise.
-"""
+    Do not invent company policies or information.
 
-# 12. Ask the LLM
-response = ollama.chat(
-    model="llama3.2:1b",
-    messages=[
-        {"role": "user", "content": prompt}
-    ]
-)
+    If the company knowledge does not contain the
+    specific information requested, clearly say that
+    the information is not available.
 
-# 13. Display AI response
-print("\nAI Generated Response:")
-print(response["message"]["content"])
+    Never guess timelines, eligibility rules, or
+    other policy details.
+
+    If the answer is not available in the knowledge,
+    say that the support team needs to review the request.
+
+    Company Knowledge:
+    {context}
+
+    Customer Question:
+    {question}
+
+    Keep the response polite and concise.
+    """
+
+    # Ask the LLM
+    response = ollama.chat(
+        model="llama3.2:1b",
+        messages=[
+            {"role": "user", "content": prompt}
+        ]
+    )
+
+    print("\nAI Generated Response:")
+    print(response["message"]["content"])
+
+else:
+
+    # Fallback response
+    print("\nAI Generated Response:")
+    print(
+        "I couldn't find relevant information in our "
+        "knowledge base. Please contact our support "
+        "team for assistance."
+    )
+
+
