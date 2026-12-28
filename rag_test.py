@@ -14,11 +14,25 @@ collection = client.get_or_create_collection(
 
 # 3. Company knowledge
 documents = [
-    "Damaged products can be considered for replacement after review by the support team.",
-    "Customers can request refunds, subject to the company's refund policy.",
+    "Customers can request refunds subject to company policy.",
     "Orders are usually delivered within 5 to 7 business days.",
-    "Customers should contact support for payment-related issues."
+    "Damaged products can be considered for replacement.",
+    "Customers should contact support for payment issues."
 ]
+
+metadatas = [
+    {"category": "Refund"},
+    {"category": "Delivery"},
+    {"category": "Replacement"},
+    {"category": "Payment"}
+]
+
+collection.upsert(
+    documents=documents,
+    metadatas=metadatas,
+    ids=["policy1", "policy2", "policy3", "policy4"]
+)
+
 
 # 4. Store or update knowledge
 collection.upsert(
@@ -30,17 +44,18 @@ print("Company knowledge stored successfully!")
 print("Total documents:", collection.count())
 
 # 5. Customer question
-question = "How many days will my refund take?"
+question = "My product arrived damaged. Can I get a replacement?"
 
 # 6. Retrieve relevant documents
 results = collection.query(
-    query_texts=[question],
+    query_texts=["Where is my order?"],
     n_results=4,
-    include=["documents", "distances"]
+    where={"category": "Replacement"},
+    include=["documents", "metadatas", "distances"]
 )
 
 # 7. Apply distance threshold
-threshold = 1.2
+threshold = 2.0
 relevant_documents = []
 
 for document, distance in zip(
@@ -78,7 +93,12 @@ if relevant_documents:
     # Create prompt
     prompt = f"""
     You are a customer support assistant.
+    You must answer only the customer's actual question.
 
+    Do not introduce unrelated topics such as refunds
+    or replacements unless the customer asks about them.
+
+    Use only the provided company knowledge.
     Answer the customer's question using ONLY
     the company knowledge provided below.
 
