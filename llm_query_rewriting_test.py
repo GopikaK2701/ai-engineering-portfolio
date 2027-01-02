@@ -59,6 +59,11 @@ Rules:
    order cancellation request.
 8. If the intent is unclear, preserve the
    original question instead of guessing.
+9. Return exactly ONE search query.
+10. Do not generate alternative queries.
+11. Do not use quotation marks.
+12. Do not use bullet points or numbering.
+13. Return only one line of text.
 
 Customer Question:
 {customer_question}
@@ -72,6 +77,11 @@ response = ollama.chat(
 )
 
 rewritten_query = response["message"]["content"].strip()
+
+if not rewritten_query:
+    print("Warning: Empty rewritten query.")
+    print("Using original customer question.")
+    rewritten_query = customer_question
 
 # --------------------------------
 # 5. Validate rewritten query
@@ -127,7 +137,7 @@ for document, distance in zip(
 # 8. Apply similarity threshold
 # --------------------------------
 
-threshold = 1.0
+threshold = 1.1
 
 relevant_documents = []
 
